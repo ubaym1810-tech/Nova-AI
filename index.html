@@ -1,0 +1,595 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101216">
+<title>NOVA HD AI</title>
+
+<style>
+:root{
+  --bg:#101216;
+  --panel:#191d24;
+  --panel2:#20252e;
+  --line:#303641;
+  --text:#f2f4f7;
+  --muted:#929ba9;
+  --accent:#9bb9e8;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{
+  max-width:1000px;
+  margin:auto;
+  padding:20px;
+}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px 0 24px;
+  border-bottom:1px solid var(--line);
+}
+.logo{
+  font-size:22px;
+  font-weight:800;
+  letter-spacing:2px;
+}
+.logo span{color:var(--accent)}
+.version{
+  color:var(--muted);
+  font-size:11px;
+  border:1px solid var(--line);
+  padding:7px 10px;
+  border-radius:20px;
+}
+.hero{padding:28px 0 20px}
+.hero h1{
+  font-size:27px;
+  margin:0 0 9px;
+}
+.hero p{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
+  margin:0;
+}
+.tabs{
+  display:flex;
+  gap:10px;
+  margin:22px 0;
+}
+.tab{
+  flex:1;
+  padding:15px 8px;
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:var(--muted);
+  border-radius:13px;
+  font-weight:bold;
+}
+.tab.active{
+  background:#293344;
+  border-color:#6f8db8;
+  color:white;
+}
+.panel{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:17px;
+  margin-bottom:16px;
+}
+.panel h3{
+  margin:0 0 14px;
+  font-size:15px;
+}
+.upload{
+  min-height:150px;
+  border:1px dashed #586273;
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:20px;
+  background:#15191f;
+}
+.upload strong{
+  display:block;
+  margin-bottom:8px;
+}
+.upload small{color:var(--muted)}
+.upload input{display:none}
+.upload label{
+  display:block;
+  cursor:pointer;
+}
+.preview{
+  width:100%;
+  max-height:420px;
+  object-fit:contain;
+  background:#090b0e;
+  border-radius:12px;
+  margin-top:14px;
+  display:none;
+}
+.settings{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:13px;
+}
+.control{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:13px;
+}
+.control label{
+  display:block;
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:10px;
+}
+.control select{
+  width:100%;
+  padding:10px;
+  background:#12161c;
+  color:white;
+  border:1px solid var(--line);
+  border-radius:8px;
+}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.value{
+  color:var(--accent);
+  font-size:12px;
+  float:right;
+}
+.action{
+  width:100%;
+  padding:15px;
+  border:0;
+  border-radius:12px;
+  background:#dce8fa;
+  color:#141922;
+  font-weight:800;
+  margin-top:14px;
+}
+.action:disabled{opacity:.4;cursor:not-allowed}
+.secondary{
+  background:#29313d;
+  color:white;
+  border:1px solid var(--line);
+}
+.status{
+  font-size:12px;
+  color:var(--muted);
+  margin-top:12px;
+  text-align:center;
+  line-height:1.5;
+}
+.progress{
+  height:5px;
+  background:#303641;
+  border-radius:10px;
+  overflow:hidden;
+  margin-top:12px;
+  display:none;
+}
+.progress div{
+  width:0%;
+  height:100%;
+  background:var(--accent);
+}
+.footer{
+  text-align:center;
+  color:#707987;
+  font-size:11px;
+  padding:20px 0;
+}
+video{width:100%;margin-top:14px;border-radius:12px;background:#000;display:none}
+@media(max-width:500px){
+  .app{padding:15px}
+  .hero h1{font-size:23px}
+  .settings{grid-template-columns:1fr 1fr}
+  .panel{padding:13px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+  <div class="logo">NOVA <span>HD</span> AI</div>
+  <div class="version">V3 · PRO</div>
+</header>
+
+<section class="hero">
+  <h1>Enhance your quality.</h1>
+  <p>Tingkatkan kualitas foto dan video dengan tampilan profesional yang sederhana.</p>
+</section>
+
+<div class="tabs">
+  <button class="tab active" id="photoTab" onclick="switchMode('photo')">▧ FOTO</button>
+  <button class="tab" id="videoTab" onclick="switchMode('video')">▷ VIDEO</button>
+</div>
+
+<section class="panel">
+  <h3 id="uploadTitle">Masukkan foto</h3>
+  <div class="upload">
+    <label for="fileInput">
+      <strong>＋ Pilih file dari perangkat</strong>
+      <small id="uploadInfo">Format JPG, PNG, WEBP</small>
+    </label>
+    <input type="file" id="fileInput" accept="image/*">
+  </div>
+
+  <img id="photoPreview" class="preview">
+  <video id="videoPreview" controls playsinline></video>
+</section>
+
+<section class="panel">
+  <h3>Pengaturan kualitas</h3>
+
+  <div class="settings">
+    <div class="control">
+      <label>Resolusi output</label>
+      <select id="resolution">
+        <option value="1080">Full HD 1080p</option>
+        <option value="1440" selected>2K QHD</option>
+        <option value="2160">4K UHD</option>
+      </select>
+    </div>
+
+    <div class="control">
+      <label>Format foto</label>
+      <select id="format">
+        <option value="image/jpeg">JPG</option>
+        <option value="image/png">PNG</option>
+      </select>
+    </div>
+
+    <div class="control">
+      <label>Kecerahan <span class="value" id="bVal">100%</span></label>
+      <input type="range" id="brightness" min="50" max="150" value="100">
+    </div>
+
+    <div class="control">
+      <label>Kontras <span class="value" id="cVal">100%</span></label>
+      <input type="range" id="contrast" min="50" max="150" value="100">
+    </div>
+
+    <div class="control">
+      <label>Saturasi <span class="value" id="sVal">100%</span></label>
+      <input type="range" id="saturation" min="0" max="200" value="100">
+    </div>
+
+    <div class="control">
+      <label>Frame rate video</label>
+      <select id="fps">
+        <option value="24">24 FPS</option>
+        <option value="30" selected>30 FPS</option>
+      </select>
+    </div>
+  </div>
+
+  <button class="action" id="processBtn" onclick="processMedia()" disabled>
+    MULAI ENHANCE
+  </button>
+
+  <div class="progress" id="progress"><div id="bar"></div></div>
+  <div class="status" id="status">Pilih foto atau video untuk memulai.</div>
+</section>
+
+<section class="panel" id="resultPanel" style="display:none">
+  <h3>Hasil proses</h3>
+  <img id="resultPreview" class="preview" style="display:block">
+  <button class="action" id="shareBtn" onclick="shareResult()">SIMPAN / BAGIKAN HASIL</button>
+  <div class="status" id="resultInfo"></div>
+</section>
+
+<div class="footer">
+  NOVA HD AI · PRO EDITION<br>
+  Designed for creators
+</div>
+
+</div>
+
+<script>
+  // @ts-nocheck
+  
+/** @type {(id: string) => HTMLElement} */
+const $ = id => document.getElementById(id);
+let mode = "photo";
+let sourcePhoto = null;
+let sourceVideo = null;
+let resultBlob = null;
+let resultName = "";
+let videoURL = null;
+let recorder = null;
+let recordingStream = null;
+let canvas = document.createElement("canvas");
+let ctx = canvas.getContext("2d");
+
+function switchMode(/** @type {string} */ type){
+  mode = type;
+  $("photoTab").classList.toggle("active",type==="photo");
+  $("videoTab").classList.toggle("active",type==="video");
+  $("uploadTitle").textContent = type==="photo" ? "Masukkan foto" : "Masukkan video";
+  $("uploadInfo").textContent = type==="photo" ? "Format JPG, PNG, WEBP" : "Format MP4, WEBM, MOV";
+  $("fileInput").value = "";
+  $("fileInput").accept = type==="photo" ? "image/*" : "video/*";
+  $("photoPreview").style.display = "none";
+  $("videoPreview").style.display = "none";
+  $("resultPanel").style.display = "none";
+  $("processBtn").disabled = true;
+  $("status").textContent = "Pilih file untuk memulai.";
+  sourcePhoto = null;
+  sourceVideo = null;
+  resultBlob = null;
+}
+
+$("fileInput").addEventListener("change",function(){
+  const file = this.files[0];
+  if(!file) return;
+
+  $("resultPanel").style.display = "none";
+  resultBlob = null;
+
+  if(mode==="photo"){
+    if(!file.type.startsWith("image/")) return alert("Pilih file foto.");
+    const reader = new FileReader();
+    reader.onload = function(e){
+      const img = new Image();
+      img.onload = function(){
+        sourcePhoto = img;
+        $("photoPreview").src = e.target.result;
+        $("photoPreview").style.display = "block";
+        $("processBtn").disabled = false;
+        $("status").textContent = img.width+" × "+img.height+" px";
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }else{
+    if(!file.type.startsWith("video/")) return alert("Pilih file video.");
+    if(videoURL) URL.revokeObjectURL(videoURL);
+    videoURL = URL.createObjectURL(file);
+    sourceVideo = file;
+    $("videoPreview").src = videoURL;
+    $("videoPreview").style.display = "block";
+    $("processBtn").disabled = false;
+    $("status").textContent = "Video siap diproses.";
+  }
+});
+
+["brightness","contrast","saturation"].forEach(id=>{
+  $(id).addEventListener("input",()=>{
+    const letter = id==="brightness"?"b":id==="contrast"?"c":"s";
+    $(letter+"Val").textContent = $(id).value+"%";
+  });
+});
+
+function getFilter(){
+  return "brightness("+$("brightness").value+"%) "+
+         "contrast("+$("contrast").value+"%) "+
+         "saturate("+$("saturation").value+"%)";
+}
+
+function getSize(/** @type {number} */ w, /** @type {number} */ h){
+  const max = Number($("resolution").value);
+  const ratio = Math.min(max/Math.max(w,h),2);
+  return {
+    w:Math.max(1,Math.round(w*ratio)),
+    h:Math.max(1,Math.round(h*ratio))
+  };
+}
+
+function setProgress(/** @type {number} */ value){
+  $("progress").style.display = "block";
+  $("bar").style.width = value+"%";
+}
+
+function resetProgress(){
+  $("bar").style.width = "0%";
+  $("progress").style.display = "none";
+}
+
+async function processMedia(){
+  if(mode==="photo") await processPhoto();
+  else await processVideo();
+}
+
+function processPhoto(){
+  return new Promise(resolve=>{
+    if(!sourcePhoto) return resolve();
+
+    $("processBtn").disabled = true;
+    $("status").textContent = "Sedang memproses foto...";
+    setProgress(30);
+
+    setTimeout(()=>{
+      try{
+        const size = getSize(sourcePhoto.naturalWidth,sourcePhoto.naturalHeight);
+        canvas.width = size.w;
+        canvas.height = size.h;
+
+        ctx.filter = getFilter();
+        ctx.drawImage(sourcePhoto,0,0,size.w,size.h);
+        ctx.filter = "none";
+
+        setProgress(75);
+
+        const type = $("format").value;
+        canvas.toBlob(blob=>{
+          if(!blob){
+            $("status").textContent = "Gagal membuat hasil foto.";
+            $("processBtn").disabled = false;
+            resetProgress();
+            return resolve();
+          }
+
+          resultBlob = blob;
+          resultName = "NOVA_HD_AI_"+size.w+"x"+size.h+(type==="image/png"?".png":".jpg");
+
+          const url = URL.createObjectURL(blob);
+          $("resultPreview").src = url;
+          $("resultPanel").style.display = "block";
+          $("resultInfo").textContent = size.w+" × "+size.h+" px";
+          $("status").textContent = "Enhance foto selesai.";
+          setProgress(100);
+          $("processBtn").disabled = false;
+          resolve();
+        },type,0.95);
+
+      }catch(error){
+        $("status").textContent = "Memori tidak cukup atau foto terlalu besar.";
+        $("processBtn").disabled = false;
+        resetProgress();
+        resolve();
+      }
+    },100);
+  });
+}
+
+async function processVideo(){
+  const video = $("videoPreview");
+  if(!sourceVideo) return;
+
+  if(!video.captureStream && !video.mozCaptureStream){
+    alert("Browser ini belum mendukung pemrosesan video. Coba buka melalui Chrome.");
+    return;
+  }
+  if(!window.MediaRecorder || !canvas.captureStream){
+    alert("MediaRecorder belum didukung browser ini.");
+    return;
+  }
+
+  $("processBtn").disabled = true;
+  $("status").textContent = "Menyiapkan video...";
+
+  try{
+    video.pause();
+    video.currentTime = 0;
+
+    await new Promise(resolve=>{
+      if(video.readyState>=2) resolve();
+      else video.onloadeddata = resolve;
+    });
+
+    const size = getSize(video.videoWidth,video.videoHeight);
+    canvas.width = size.w;
+    canvas.height = size.h;
+
+    const fps = Number($("fps").value);
+    const videoStream = video.captureStream ? video.captureStream() : video.mozCaptureStream();
+    const canvasStream = canvas.captureStream(fps);
+
+    for(const track of videoStream.getAudioTracks()){
+  canvasStream.addTrack(track);
+}
+  
+    recordingStream = canvasStream;
+
+    let mime = "video/webm;codecs=vp8";
+    if(!MediaRecorder.isTypeSupported(mime)) mime = "video/webm";
+    if(!MediaRecorder.isTypeSupported(mime)){
+      throw new Error("Format video tidak didukung.");
+    }
+
+    const chunks = [];
+    recorder = new MediaRecorder(canvasStream,{mimeType:mime});
+
+    recorder.ondataavailable = e=>{
+      if(e.data && e.data.size) chunks.push(e.data);
+    };
+
+    recorder.onstop = ()=>{
+      resultBlob = new Blob(chunks,{type:"video/webm"});
+      resultName = "NOVA_HD_AI_VIDEO.webm";
+
+      $("resultPanel").style.display = "block";
+      $("resultPreview").style.display = "none";
+      $("resultInfo").textContent = "Video WebM · "+size.w+" × "+size.h+" · "+fps+" FPS";
+      $("status").textContent = "Proses video selesai.";
+      $("processBtn").disabled = false;
+      resetProgress();
+
+      canvasStream.getTracks().forEach(t=>t.stop());
+      recordingStream = null;
+    };
+
+    recorder.onerror = ()=>{
+      $("status").textContent = "Terjadi kesalahan saat merekam.";
+      $("processBtn").disabled = false;
+    };
+
+    function drawFrame(){
+      if(!recorder || recorder.state!=="recording") return;
+      ctx.filter = getFilter();
+      ctx.drawImage(video,0,0,canvas.width,canvas.height);
+      ctx.filter = "none";
+
+      const progress = video.duration ? (video.currentTime/video.duration)*100 : 0;
+      setProgress(Math.min(99,progress));
+
+      if(!video.paused && !video.ended){
+        requestAnimationFrame(drawFrame);
+      }
+    }
+
+    video.onended = ()=>{
+      if(recorder && recorder.state==="recording") recorder.stop();
+    };
+
+    recorder.start(500);
+    await video.play();
+    drawFrame();
+
+  }catch(error){
+    $("status").textContent = "Gagal: "+error.message;
+    $("processBtn").disabled = false;
+    resetProgress();
+    if(recordingStream){
+      for(const t of recordingStream.getTracks()){
+  t.stop();
+}
+      recordingStream = null;
+    }
+  }
+}
+
+async function shareResult(){
+  if(!resultBlob) return alert("Belum ada hasil.");
+
+  const file = new File([resultBlob],resultName,{type:resultBlob.type});
+
+  if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+    try{
+      await navigator.share({
+        files:[file],
+        title:"NOVA HD AI",
+        text:"Hasil enhance dari NOVA HD AI"
+      });
+      $("status").textContent = "Menu berbagi berhasil dibuka.";
+    }catch(error){
+      if(error.name!=="AbortError"){
+        alert("Gagal membuka menu berbagi: "+error.message);
+      }
+    }
+  }else{
+    alert("Fitur berbagi file belum tersedia di browser ini. Coba buka halaman melalui Chrome Android, lalu gunakan tombol ini lagi.");
+  }
+}
+</script>
+</body>
+</html>
